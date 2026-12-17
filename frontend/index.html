@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SealedBid BSC — Confidential Auctions with Zama FHE</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;background:#0b0e14;color:#e6e6e6}
+  main{max-width:760px;margin:0 auto;padding:48px 20px}
+  h1{font-size:2.2rem;margin:0 0 8px}.accent{color:#f0b90b}
+  .card{background:#151a24;border:1px solid #232b3a;border-radius:14px;padding:20px;margin:18px 0}
+  button{background:#f0b90b;color:#111;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+  button.secondary{background:#232b3a;color:#e6e6e6}
+  input{width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid #2a3347;background:#0f131c;color:#eee;margin:6px 0 14px}
+  .muted{color:#9aa7bd;font-size:.92rem;line-height:1.55}
+  code{color:#ffd34d;word-break:break-all}
+  #status{white-space:pre-wrap;word-break:break-word}
+</style>
+</head>
+<body>
+<main>
+  <h1>SealedBid <span class="accent">BSC</span></h1>
+  <p class="muted">Confidential sealed-bid auctions on BNB Smart Chain testnet, powered by the
+  Zama Protocol (FHE). Bid amounts stay encrypted on-chain; the contract computes the highest
+  bid directly on ciphertexts. Losing bids are never revealed — only the winning amount and
+  winner become public at settlement, verified by the Zama KMS.</p>
+
+  <div class="card">
+    <h2>How it works</h2>
+    <ol class="muted">
+      <li>Seller creates an auction.</li>
+      <li>Bidders escrow a public tBNB deposit and submit an <b>encrypted</b> bid (euint64, encrypted in your browser with @fhevm/sdk).</li>
+      <li>The contract checks bid &le; deposit and tracks the leader — all on ciphertext
+      (<code>FHE.le</code>, <code>FHE.gt</code>, <code>FHE.select</code>).</li>
+      <li>After the deadline, only the winning bid + winner are publicly decrypted;
+      settlement verifies the KMS proof (<code>FHE.checkSignatures</code>), pays the seller,
+      and refunds every other deposit.</li>
+    </ol>
+    <button id="connect">Connect wallet (BSC testnet)</button>
+    <button id="refresh" class="secondary">Refresh auction</button>
+    <p class="muted" id="status">Loading…</p>
+  </div>
+
+  <div class="card">
+    <h2>Create auction</h2>
+    <label class="muted">Title</label><input id="title" value="Rare NFT #1" />
+    <label class="muted">Duration (seconds)</label><input id="duration" value="3600" />
+    <button id="create">Create auction</button>
+  </div>
+
+  <div class="card">
+    <h2>Place a sealed bid</h2>
+    <label class="muted">Auction ID</label><input id="auctionId" value="0" />
+    <label class="muted">Bid amount (tBNB, stays encrypted)</label><input id="amount" value="0.05" />
+    <label class="muted">Escrow deposit (tBNB, public, must cover the bid)</label><input id="deposit" value="0.10" />
+    <button id="bid">Encrypt &amp; place sealed bid</button>
+  </div>
+
+  <div class="card">
+    <h2>Reveal, settle, refund</h2>
+    <p class="muted">After the deadline anyone can reveal only the winner, settle with the
+    KMS decryption proof, and every bidder can withdraw their remaining deposit.</p>
+    <button id="reveal">Reveal winner &amp; settle</button>
+    <button id="withdraw" class="secondary">Withdraw my deposit</button>
+  </div>
+
+  <p class="muted">BNB Chain Privacy Hackathon · Zama track · BSC testnet (chain 97) only, no real funds.</p>
+</main>
+<script type="module" src="./dist/main.js"></script>
+</body>
+</html>
